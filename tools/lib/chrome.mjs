@@ -64,5 +64,5 @@ export async function launchChrome() {
     try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* abaikan */ }
   }
 
-  return { evaluate, close };
+  return { evaluate, close, send };
 }

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SHEETS } from './ai/sheets.mjs';
+import { BACKGROUND_SHEETS, EQUIP_SHEETS } from './ai/scenery-sheets.mjs';
 import { IMG, AI, readSvg, viewBoxOf, openCanvasPage, writeDataUrl } from './ai/common.mjs';
 
 const only = process.argv.slice(2);
@@ -17,8 +18,11 @@ function findResult(id) {
   return null;
 }
 
-const todo = SHEETS.filter(s => (!only.length || only.some(o => s.id.startsWith(o))) && findResult(s.id));
-if (!todo.length) {
+const pick = list => list.filter(s => (!only.length || only.some(o => s.id.startsWith(o))) && findResult(s.id));
+const todo = pick(SHEETS);
+const todoBg = pick(BACKGROUND_SHEETS);
+const todoEq = pick(EQUIP_SHEETS);
+if (!todo.length && !todoBg.length && !todoEq.length) {
   console.log('Belum ada hasil di tools/ai/hasil/. Lihat tools/ai/PROMPT.md.');
   process.exit(0);
 }
@@ -58,6 +62,39 @@ try {
     if (missing.length) {
       problems++;
       console.log(`  ! objek tidak ditemukan (tetap memakai SVG lama): ${missing.join(', ')}`);
+    }
+  }
+
+  // ---- Latar (08-15): dipotong pas ukuran, bagian bawah (meja) selalu utuh
+  for (const b of todoBg) {
+    const file = findResult(b.id);
+    const src = `data:${MIME[path.extname(file).toLowerCase()]};base64,${fs.readFileSync(file).toString('base64')}`;
+    const anchor = b.id === '08-latar-menu' ? 'center' : 'bottom';
+    const r = await chrome.evaluate(`KG.coverCrop(${JSON.stringify({ src, width: b.size[0], height: b.size[1], anchor })})`);
+    writeDataUrl(path.join(IMG, b.file), r.url);
+    const want = b.size[0] / b.size[1], got = r.ratio[0] / r.ratio[1];
+    const note = Math.abs(want - got) > 0.05 ? ` (rasio gambar ${r.ratio.join('x')} berbeda, dipotong otomatis)` : '';
+    console.log(`${b.id}: -> assets/images/${b.file}${note}`);
+  }
+
+  // ---- Peralatan (16-17): tiap objek direntangkan pas ke kotak alat
+  for (const s of todoEq) {
+    const file = findResult(s.id);
+    const src = `data:${MIME[path.extname(file).toLowerCase()]};base64,${fs.readFileSync(file).toString('base64')}`;
+    const cells = s.cells.map(c => ({ stretch: [c.size[0] * 3, c.size[1] * 3], derive: [] }));
+    const r = await chrome.evaluate(`KG.processSheet(${JSON.stringify({ src, cols: s.cols, rows: s.rows, cells })})`);
+    const written = [], missing = [];
+    r.results.forEach((res, i) => {
+      if (!res) { missing.push(`sel ${i + 1} (${s.cells[i].file})`); return; }
+      writeDataUrl(path.join(IMG, s.cells[i].file), res.main);
+      written.push(res.main);
+    });
+    const prev = await chrome.evaluate(`KG.preview(${JSON.stringify(written)})`);
+    writeDataUrl(path.join(AI, 'preview', `${s.id}.png`), prev);
+    console.log(`${s.id}: ${written.length} file ditulis${r.bgRemoved ? ' (latar dihapus otomatis)' : ''} -> pratinjau tools/ai/preview/${s.id}.png`);
+    if (missing.length) {
+      problems++;
+      console.log(`  ! objek tidak ditemukan (tetap memakai tampilan lama): ${missing.join(', ')}`);
     }
   }
 } finally {

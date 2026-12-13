@@ -50,7 +50,8 @@ window.KG = (() => {
     const cw = width / cols, ch = height / rows;
     for (let i = 0; i < svgs.length; i++) {
       if (!svgs[i]) continue;
-      const img = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgs[i]));
+      const src = svgs[i].startsWith('data:') ? svgs[i] : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgs[i]);
+      const img = await load(src);
       const k = Math.min((cw * 0.8) / img.width, (ch * 0.8) / img.height);
       const w = img.width * k, h = img.height * k;
       const x = (i % cols) * cw + (cw - w) / 2, y = Math.floor(i / cols) * ch + (ch - h) / 2;
@@ -256,6 +257,14 @@ window.KG = (() => {
       if (!cell) return parts[i] ? { extra: true } : null;
       const part = parts[i];
       if (!part) return null;
+      if (cell.stretch) {
+        // peralatan: direntangkan pas ke ukuran kotak alat di game
+        const out = canvas(cell.stretch[0], cell.stretch[1]);
+        const ctx = out.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(part, 0, 0, out.width, out.height);
+        return { main: out.toDataURL('image/webp', 0.88), derive: [] };
+      }
       const [vw, vh] = cell.main.vb;
       const S = OUT_MAX / Math.max(vw, vh);
       const out = canvas(vw * S, vh * S);
@@ -279,6 +288,21 @@ window.KG = (() => {
     return { bgRemoved, size: [w, h], results };
   }
 
+  /** Latar: potong (cover) ke ukuran tujuan. anchor 'bottom' = bagian bawah selalu utuh. */
+  async function coverCrop({ src, width, height, anchor }) {
+    const img = await load(src);
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    const k = Math.max(width / iw, height / ih);
+    const sw = width / k, sh = height / k;
+    const sx = (iw - sw) / 2;
+    const sy = anchor === 'bottom' ? ih - sh : (ih - sh) / 2;
+    const c = canvas(width, height);
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+    return { url: c.toDataURL('image/webp', 0.85), ratio: [iw, ih] };
+  }
+
   /** Lembar pratinjau hasil import di atas latar kotak-kotak. */
   async function preview(urls) {
     const T = 150, cols = Math.min(8, urls.length), rows = Math.ceil(urls.length / cols);
@@ -297,5 +321,5 @@ window.KG = (() => {
     return c.toDataURL('image/png');
   }
 
-  return { svgBox, makeReference, processSheet, preview };
+  return { svgBox, makeReference, processSheet, coverCrop, preview };
 })();

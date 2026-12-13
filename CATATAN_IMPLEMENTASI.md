@@ -47,7 +47,7 @@ memakai SVG jika tidak ada. Kalau file `.webp` dihapus, game kembali memakai SVG
   dasar lapisan di y = 90. Game menyusunnya bertumpuk, jadi gambar pengganti
   harus mengikuti posisi dasar yang sama.
 
-**Membuat gambar dengan ChatGPT (7 prompt):** ikuti `tools/ai/PROMPT.md`.
+**Membuat gambar dengan ChatGPT (17 prompt):** ikuti `tools/ai/PROMPT.md`.
 Ringkasnya:
 1. Upload lembar referensi dari `tools/ai/referensi/` beserta prompt-nya.
 2. Simpan hasil ke `tools/ai/hasil/`.
@@ -60,16 +60,23 @@ Skrip import akan:
   antrean pelanggan;
 - menyimpan semuanya sebagai `.webp`, lalu membuat pratinjau di `tools/ai/preview/`.
 
-Isi lembar diatur di `tools/ai/sheets.mjs`. Skrip-skrip ini membutuhkan Node.js
+Prompt 8-17 membuat latar (menu, antrean, 6 stasiun) dan peralatan. Latar dipotong
+pas ukuran layar dengan meja tetap di bawah. Peralatan direntangkan pas ke kotak
+alatnya, jadi posisi slot di gambar harus sama dengan referensi. Referensinya
+diambil dari tangkapan layar game. Selama file `assets/images/latar/*.webp` atau
+`assets/images/peralatan/*.webp` belum ada, game memakai tampilan CSS lama
+(lihat `js/art/scenery.js`).
+
+Isi lembar diatur di `tools/ai/sheets.mjs` (1-7) dan `tools/ai/scenery-sheets.mjs` (8-17). Skrip-skrip ini membutuhkan Node.js
 dan Chrome atau Edge terpasang.
 
 **Membuat ulang SVG bawaan:** kode penggambarnya ada di `tools/art-src/`.
 `node tools/export-assets.mjs` hanya menulis file yang belum ada, jadi hasil
 editmu aman. Tambahkan `--force` untuk menimpa semua file dengan versi bawaan.
 
-Yang tetap dibuat dengan CSS (`css/components.css`): background enam stasiun,
-peralatan berbentuk wadah (grill, toaster, tray, fryer, oven, area persiapan,
-panel dispenser), tombol, balon pesanan, bar kesabaran, HUD, dan dialog.
+Yang tetap dibuat dengan CSS (`css/components.css`): tombol, balon pesanan, bar
+kesabaran, HUD, dan dialog. Latar dan peralatan juga digambar dengan CSS sampai
+gambar dari prompt 8-17 di-import.
 
 ## Keputusan yang disepakati
 

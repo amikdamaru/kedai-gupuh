@@ -1,6 +1,6 @@
 // Service worker: cache-first agar game bisa dimainkan offline.
 // CACHE_VERSION & PRECACHE diperbarui otomatis: jalankan  node tools/update-sw.mjs  setiap kali file game diubah.
-const CACHE_VERSION = 'kedai-gupuh-a6dc10d5e8';
+const CACHE_VERSION = 'kedai-gupuh-16eba713c8';
 
 const PRECACHE = [
   './',
@@ -273,6 +273,7 @@ const PRECACHE = [
   'js/art/equipment.js',
   'js/art/food.js',
   'js/art/paths.js',
+  'js/art/scenery.js',
   'js/audio.js',
   'js/config.js',
   'js/day.js',
