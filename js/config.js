@@ -49,11 +49,11 @@ export const CONFIG = {
 
   // Per tier (index 0 = Tier 1). Tier di atas MAX_TIER memakai nilai terakhir.
   TIERS: [
-    { customers: [10, 13], items: [0.70, 0.25, 0.05], types: [0.50, 0.40, 0.10], complexBias: 0.15 },
-    { customers: [13, 16], items: [0.55, 0.35, 0.10], types: [0.40, 0.42, 0.18], complexBias: 0.30 },
-    { customers: [16, 19], items: [0.45, 0.38, 0.17], types: [0.32, 0.43, 0.25], complexBias: 0.45 },
-    { customers: [19, 22], items: [0.35, 0.40, 0.25], types: [0.26, 0.44, 0.30], complexBias: 0.60 },
-    { customers: [21, 25], items: [0.28, 0.42, 0.30], types: [0.20, 0.45, 0.35], complexBias: 0.75 },
+    { customers: [20, 24], items: [0.70, 0.25, 0.05], types: [0.50, 0.40, 0.10], complexBias: 0.15 },
+    { customers: [24, 28], items: [0.55, 0.35, 0.10], types: [0.40, 0.42, 0.18], complexBias: 0.30 },
+    { customers: [28, 32], items: [0.45, 0.38, 0.17], types: [0.32, 0.43, 0.25], complexBias: 0.45 },
+    { customers: [32, 36], items: [0.35, 0.40, 0.25], types: [0.26, 0.44, 0.30], complexBias: 0.60 },
+    { customers: [36, 40], items: [0.28, 0.42, 0.30], types: [0.20, 0.45, 0.35], complexBias: 0.75 },
   ],
   // items: peluang pesanan berisi 1 / 2 / 3 item
   // types: peluang tipe patient / normal / impatient
@@ -62,11 +62,11 @@ export const CONFIG = {
   // --- Distribusi kedatangan - SEMENTARA --------------------------------
   // Periode dalam menit game; weight = kepadatan relatif per menit.
   ARRIVAL_PERIODS: [
-    { from: 9 * 60,       to: 11 * 60,      weight: 1.0 },
+    { from: 9 * 60,       to: 11 * 60,      weight: 1.5 },
     { from: 11 * 60,      to: 13 * 60 + 30, weight: 3.0 }, // makan siang
-    { from: 13 * 60 + 30, to: 17 * 60,      weight: 1.0 },
+    { from: 13 * 60 + 30, to: 17 * 60,      weight: 1.5 },
     { from: 17 * 60,      to: 19 * 60 + 30, weight: 3.0 }, // makan malam
-    { from: 19 * 60 + 30, to: 20 * 60 + 50, weight: 1.0 },
+    { from: 19 * 60 + 30, to: 20 * 60 + 50, weight: 1.5 },
   ],
   // Jarak minimum antar kedatangan (menit game) agar tidak menumpuk persis
   MIN_ARRIVAL_GAP: 4,

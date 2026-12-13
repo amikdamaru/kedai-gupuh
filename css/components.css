@@ -113,12 +113,13 @@
   align-items: center;
 }
 .balloon {
+  --icon: min(8.6cqw, 19cqh);
   position: relative;
   display: flex;
   justify-content: center;
   gap: 2px;
   padding: 3px 6px;
-  min-height: calc(min(8.6cqw, 19cqh) + 6px);
+  min-height: calc(var(--icon) + 6px);
   background: #fffaf0;
   border: 2.5px solid var(--outline);
   border-radius: 12px;
@@ -136,9 +137,13 @@
   border-bottom: 2.5px solid var(--outline);
   transform: translateX(-50%) rotate(45deg);
 }
+/* Ikon pesanan: makin sedikit item, makin besar (tetap muat di lebar jalur) */
+.balloon.n1 { --icon: min(14cqw, 26cqh); }
+.balloon.n2 { --icon: min(12cqw, 23cqh); }
+.balloon.n3 { --icon: min(9.6cqw, 21cqh); padding: 3px 4px; }
 .order-icon {
-  width: min(8.6cqw, 19cqh);
-  height: min(8.6cqw, 19cqh);
+  width: var(--icon);
+  height: var(--icon);
 }
 .pbar {
   width: 74%;

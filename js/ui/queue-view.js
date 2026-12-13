@@ -26,7 +26,7 @@ export function renderQueue() {
     if (front) {
       const icons = front.order.map(id => `<div class="order-icon">${productArt(id)}</div>`).join('');
       act = `<div class="active-cust" data-cust="${front.id}">
-          <div class="balloon">${icons}</div>
+          <div class="balloon n${Math.min(3, front.order.length)}">${icons}</div>
           <div class="pbar"><div class="pfill" data-bar="${front.id}"></div></div>
           <div class="cust-body">${customerArt(front.model, !!front._angry, 'active')}</div>
         </div>`;
