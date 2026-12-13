@@ -8,7 +8,8 @@ import { renderQueue, updateBars } from './ui/queue-view.js';
 import { buildTrack, renderStations, updatePies } from './ui/stations-view.js';
 import { renderHud, updateClock, updateMoney } from './ui/hud.js';
 import { initStationNavigation, applyStationPosition } from './ui/station-navigation.js';
-import { showGameOver, showDayComplete, hideDialog } from './ui/dialogs.js';
+import { showGameOver, showDayComplete, showDayIntro, hideDialog } from './ui/dialogs.js';
+import { getLastCompletedDay } from './storage.js';
 import { sparkleAt, leaveAnim, clearFx, moneyFloat } from './ui/fx.js';
 import { IMAGE_FILES } from './art/asset-list.js';
 import { applyScenery } from './art/scenery.js';
@@ -47,12 +48,14 @@ on('money', (applied, delta, where) => {
 on('gameover', () => {
   cancelDrag();
   render();
-  showGameOver(() => play(game.day)); // ULANG: hari yang sama, skenario baru
+  // ULANG: hari yang sama, skenario baru (didahului modal "Hari ke - N")
+  showGameOver(() => showDayIntro(game.day, () => play(game.day)));
 });
 on('complete', () => {
   cancelDrag();
   render();
-  showDayComplete(() => play()); // LANJUT: hari berikutnya
+  // LANJUT: hari berikutnya (didahului modal "Hari ke - N")
+  showDayComplete(() => showDayIntro(getLastCompletedDay() + 1, () => play()));
 });
 
 // --- Render & loop ----------------------------------------------------

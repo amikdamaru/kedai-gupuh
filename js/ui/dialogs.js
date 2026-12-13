@@ -30,6 +30,18 @@ export function showDayComplete(onNext) {
   el.querySelector('#btn-next').addEventListener('click', onNext, { once: true });
 }
 
+/** Modal pembuka hari: "Hari ke - N" + tombol MULAI. Hari baru dimulai setelah tombol ditekan. */
+export function showDayIntro(day, onStart) {
+  const el = dlg();
+  el.innerHTML = `<div class="dialog-box intro">
+      <p class="dlg-title intro-title">Hari ke - ${day}</p>
+      <p class="dlg-text">Siap melayani pelanggan?</p>
+      <button class="btn btn-main" id="btn-start">MULAI</button>
+    </div>`;
+  el.classList.remove('hidden');
+  el.querySelector('#btn-start').addEventListener('click', onStart, { once: true });
+}
+
 export function hideDialog() {
   const el = dlg();
   el.classList.add('hidden');

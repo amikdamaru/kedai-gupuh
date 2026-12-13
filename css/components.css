@@ -556,3 +556,8 @@
   font-weight: 800;
 }
 .stat b { font-size: 1.5rem; }
+
+/* Modal pembuka hari */
+.dialog-box.intro { padding: 28px 18px 30px; }
+.intro-title { font-size: 2.1rem; margin-bottom: 8px; }
+.dialog-box.intro .btn-main { font-size: 1.5rem; padding: 0.45em 2.2em; }
