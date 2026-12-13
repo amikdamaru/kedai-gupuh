@@ -1,0 +1,7 @@
+Letakkan file musik latar (BGM) bebas hak cipta di folder ini dengan nama:
+
+    bgm.mp3
+
+BGM diputar berulang (loop) setelah tombol MAIN ditekan.
+Jika file belum ada, game tetap berjalan tanpa BGM (SFX tetap bunyi).
+Setelah menambah/mengganti BGM, naikkan CACHE_VERSION di service-worker.js.

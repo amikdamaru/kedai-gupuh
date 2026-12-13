@@ -1,0 +1,41 @@
+/* Matang: membesar sebentar lalu kembali */
+.fx-pop { animation: pop 0.35s ease-out; }
+@keyframes pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* Gosong: bergetar sekali */
+.fx-shake { animation: shake 0.4s ease-in-out; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px) rotate(-3deg); }
+  40% { transform: translateX(5px) rotate(3deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(3px) rotate(1deg); }
+}
+
+/* Pelanggan selesai: mengecil lalu hilang */
+.leaving {
+  position: absolute;
+  animation: leave 0.35s ease-in forwards;
+  transform-origin: 50% 80%;
+}
+@keyframes leave {
+  to { transform: scale(0); opacity: 0.2; }
+}
+
+/* Sparkle penyerahan */
+.sparkle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  animation: sparkle 0.55s ease-out forwards;
+}
+@keyframes sparkle {
+  0% { transform: translate(0, 0) scale(0.3) rotate(0deg); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(90deg); opacity: 0; }
+}

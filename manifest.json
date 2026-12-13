@@ -1,0 +1,17 @@
+{
+  "name": "Kedai Gupuh bu Diah",
+  "short_name": "Kedai Gupuh",
+  "description": "Game memasak time-management Kedai Gupuh bu Diah",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6e7c8",
+  "theme_color": "#f6e7c8",
+  "icons": [
+    { "src": "assets/images/branding/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/branding/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/images/branding/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

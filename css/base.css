@@ -1,0 +1,52 @@
+:root {
+  --cream: #fff6e2;
+  --beige: #f6e7c8;
+  --orange: #f08a24;
+  --yellow: #ffc93c;
+  --brown: #4a2a16;
+  --brown-mid: #8a5a34;
+  --brick: #b5442a;
+  --green: #3cb043;
+  --red: #e0352b;
+  --outline: #4a2a16;
+  --font: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #2b1a10;
+  font-family: var(--font);
+  color: var(--brown);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+svg.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.hidden {
+  display: none !important;
+}

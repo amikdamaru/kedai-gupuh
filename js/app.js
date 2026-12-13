@@ -1,0 +1,104 @@
+// Titik masuk aplikasi: menghubungkan state, loop waktu, input, dan UI.
+import { game } from './state.js';
+import { startDay, startNextDay, tick, on } from './day.js';
+import { initDragDrop, refreshDrag, cancelDrag } from './drag-drop.js';
+import { startAudio } from './audio.js';
+import { renderMenu } from './ui/menu.js';
+import { renderQueue, updateBars } from './ui/queue-view.js';
+import { buildTrack, renderStations, updatePies } from './ui/stations-view.js';
+import { renderHud, updateClock } from './ui/hud.js';
+import { initStationNavigation, applyStationPosition } from './ui/station-navigation.js';
+import { showGameOver, showDayComplete, hideDialog } from './ui/dialogs.js';
+import { sparkleAt, leaveAnim, clearFx } from './ui/fx.js';
+
+const menuEl = document.getElementById('menu');
+const playEl = document.getElementById('play');
+
+function showPlay() {
+  menuEl.classList.add('hidden');
+  playEl.classList.remove('hidden');
+  hideDialog();
+  clearFx();
+  applyStationPosition(false);
+  renderHud();
+  game.dirty = true;
+}
+
+function play(day) {
+  if (day == null) startNextDay(); else startDay(day);
+  showPlay();
+  frame();
+}
+
+// --- Event hari -------------------------------------------------------
+on('sparkle', laneIdx => sparkleAt(laneIdx));
+on('leave', laneIdx => leaveAnim(laneIdx));
+on('gameover', () => {
+  cancelDrag();
+  render();
+  showGameOver(() => play(game.day)); // ULANG: hari yang sama, skenario baru
+});
+on('complete', () => {
+  cancelDrag();
+  render();
+  showDayComplete(() => play()); // LANJUT: hari berikutnya
+});
+
+// --- Render & loop ----------------------------------------------------
+function viewNow(now) {
+  return game.phase === 'playing' ? now : game.endTs;
+}
+
+function render() {
+  const now = viewNow(Date.now());
+  renderQueue();
+  renderStations(now);
+  game.dirty = false;
+  refreshDrag();
+  updateBars(now);
+  updatePies(now);
+}
+
+function frame() {
+  if (game.screen !== 'play') return;
+  const now = Date.now();
+  tick(now);
+  if (game.dirty) render();
+  const v = viewNow(now);
+  updateBars(v);
+  updatePies(v);
+  updateClock(v);
+}
+
+function loop() {
+  frame();
+  requestAnimationFrame(loop);
+}
+
+// Saat kembali dari background: hitung ulang semua berdasarkan timestamp.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) frame();
+});
+// Cadangan bila requestAnimationFrame diperlambat browser.
+setInterval(frame, 500);
+window.addEventListener('resize', () => { game.dirty = true; });
+
+// --- Inisialisasi -----------------------------------------------------
+buildTrack();
+initDragDrop(playEl);
+initStationNavigation(document.getElementById('stage'));
+renderMenu(() => {
+  startAudio(); // BGM mulai setelah interaksi tombol MAIN
+  play();
+});
+requestAnimationFrame(loop);
+
+// Cegah gestur bawaan browser (zoom/scroll) di area game.
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
