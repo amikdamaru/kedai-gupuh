@@ -18,7 +18,7 @@ fs.writeFileSync(path.join(ROOT, 'js/art/asset-list.js'),
   '// DIBUAT OTOMATIS oleh tools/update-sw.mjs - jangan diedit manual.\n' +
   `export const IMAGE_FILES = ${JSON.stringify(images, null, 2)};\n`);
 
-const files = ['index.html', 'manifest.json', ...['css', 'js', 'assets/images', 'assets/fonts'].flatMap(walk).sort()];
+const files = ['index.html', 'manifest.json', ...['css', 'js', 'assets/images', 'assets/fonts', 'assets/audio'].flatMap(walk).sort()];
 const hash = crypto.createHash('sha1');
 for (const f of files) hash.update(f).update(fs.readFileSync(path.join(ROOT, f)));
 const version = `kedai-gupuh-${hash.digest('hex').slice(0, 10)}`;

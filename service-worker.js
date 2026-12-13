@@ -1,11 +1,13 @@
 // Service worker: cache-first agar game bisa dimainkan offline.
 // CACHE_VERSION & PRECACHE diperbarui otomatis: jalankan  node tools/update-sw.mjs  setiap kali file game diubah.
-const CACHE_VERSION = 'kedai-gupuh-be4a9e94de';
+const CACHE_VERSION = 'kedai-gupuh-f0fc888064';
 
 const PRECACHE = [
   './',
   'index.html',
   'manifest.json',
+  'assets/audio/LETAKKAN_BGM_DI_SINI.txt',
+  'assets/audio/bgm.mp3',
   'assets/fonts/Fredoka-OFL.txt',
   'assets/fonts/Fredoka.ttf',
   'assets/images/branding/icon-192.png',
@@ -337,11 +339,36 @@ self.addEventListener('activate', event => {
 
 // Cache-first; file lain yang berhasil diambil (mis. BGM di assets/audio/) ikut disimpan
 // sehingga tersedia offline setelah pertama kali dimuat.
+// Pemutar audio meminta file per potongan (header Range). Cache menyimpan file
+// utuh, jadi potongan yang diminta dibuat dari file utuh itu (status 206).
+async function rangeResponse(res, range) {
+  const buf = await res.arrayBuffer();
+  const size = buf.byteLength;
+  const m = /bytes=(\d*)-(\d*)/.exec(range) || [];
+  let start = m[1] ? +m[1] : 0;
+  let end = m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (!m[1] && m[2]) { start = Math.max(0, size - +m[2]); end = size - 1; }
+  if (start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  }
+  return new Response(buf.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': res.headers.get('Content-Type') || 'application/octet-stream',
+      'Content-Range': `bytes ${start}-${end}/${size}`,
+      'Content-Length': String(end - start + 1),
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const range = req.headers.get('range');
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {
+      if (hit && range) return rangeResponse(hit, range);
       if (hit) return hit;
       return fetch(req).then(res => {
         if (res.ok && res.status === 200 && res.type === 'basic') {
