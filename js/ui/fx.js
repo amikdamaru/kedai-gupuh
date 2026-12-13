@@ -55,3 +55,21 @@ export function leaveAnim(laneIdx) {
 export function clearFx() {
   fxLayer().innerHTML = '';
 }
+
+/** Teks uang melayang: "+$3" (hijau) atau "-$1" (merah). */
+export function moneyFloat(delta, where) {
+  if (!delta) return;
+  let el = null;
+  if (where.lane != null) el = laneFront(where.lane);
+  else if (where.key) el = document.querySelector(`[data-drop="${where.key.replace(/\./g, ':')}"]`);
+  else if (where.el) el = document.querySelector(where.el);
+  if (!el) el = document.getElementById('hud-money');
+  const r = relRect(el);
+  const t = document.createElement('div');
+  t.className = `money-float ${delta > 0 ? 'up' : 'down'}`;
+  t.textContent = `${delta > 0 ? '+' : '-'}$${Math.abs(delta)}`;
+  t.style.left = `${r.x + r.w / 2}px`;
+  t.style.top = `${r.y + r.h * (where.lane != null ? 0.45 : 0.3)}px`;
+  fxLayer().appendChild(t);
+  setTimeout(() => t.remove(), 1000);
+}

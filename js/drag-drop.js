@@ -5,7 +5,7 @@
 import { CONFIG } from './config.js';
 import { game, markDirty } from './state.js';
 import { STATION_BY_ID } from './stations/index.js';
-import { serve } from './day.js';
+import { serve, changeMoney } from './day.js';
 import { sfx } from './audio.js';
 
 let drag = null;
@@ -156,6 +156,8 @@ function performDrop(t, now) {
   const { s, mod, st } = srcCtx();
   if (t.zone === 'trash') {
     if (s.kind === 'slot') mod.clear(st, s);
+    changeMoney(-CONFIG.MONEY_PENALTY, { el: `[data-drop="${s.station}:trash:0"]` });
+    sfx('trash');
     return true;
   }
   if (t.owner === 'lane') {

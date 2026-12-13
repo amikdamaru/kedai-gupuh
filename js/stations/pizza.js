@@ -1,4 +1,5 @@
-// Stasiun Pizza: area persiapan 1 pizza, oven 1 pizza. Pizza tidak bisa gosong.
+// Stasiun Pizza: area persiapan 1 pizza, oven 1 pizza. Pizza yang gosong di
+// oven langsung hilang (lihat burnRemoves & day.js).
 import { CONFIG } from '../config.js';
 import { PIZZA_RECIPES } from '../menu.js';
 import { pizza, doughBall, pepperoniStock, pineappleStock } from '../art/food.js';
@@ -13,6 +14,11 @@ export default {
 
   create() {
     return { prep: [null], oven: [null] };
+  },
+
+  /** Dipanggil day.js saat pizza di oven gosong: pizza hilang. */
+  burnRemoves(st) {
+    st.oven[0] = null;
   },
 
   timers(st) {
@@ -78,7 +84,7 @@ export default {
     return `${stationSign(stationIcon(ID))}
       <div class="eq-row"><div class="equip oven">
         <div class="oven-top"></div>
-        ${slot(ID, 'oven', 0, ovenContent, { pie: !!o && !cooked, cls: 'oven-cell' })}
+        ${slot(ID, 'oven', 0, ovenContent, { pie: !!o, cls: 'oven-cell' })}
       </div></div>
       <div class="eq-row"><div class="equip prep">
         ${slot(ID, 'prep', 0, p ? pizza({ pep: p.pep, pine: p.pine }) : '', { cls: 'prep-cell' })}

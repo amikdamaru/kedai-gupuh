@@ -6,10 +6,10 @@ import { startAudio } from './audio.js';
 import { renderMenu } from './ui/menu.js';
 import { renderQueue, updateBars } from './ui/queue-view.js';
 import { buildTrack, renderStations, updatePies } from './ui/stations-view.js';
-import { renderHud, updateClock } from './ui/hud.js';
+import { renderHud, updateClock, updateMoney } from './ui/hud.js';
 import { initStationNavigation, applyStationPosition } from './ui/station-navigation.js';
 import { showGameOver, showDayComplete, hideDialog } from './ui/dialogs.js';
-import { sparkleAt, leaveAnim, clearFx } from './ui/fx.js';
+import { sparkleAt, leaveAnim, clearFx, moneyFloat } from './ui/fx.js';
 import { IMAGE_FILES } from './art/asset-list.js';
 import { applyScenery } from './art/scenery.js';
 
@@ -40,6 +40,10 @@ function play(day) {
 // --- Event hari -------------------------------------------------------
 on('sparkle', laneIdx => sparkleAt(laneIdx));
 on('leave', laneIdx => leaveAnim(laneIdx));
+on('money', (applied, delta, where) => {
+  updateMoney(applied);
+  moneyFloat(delta, where); // tetap tampil "-$1" walau uang sudah $0
+});
 on('gameover', () => {
   cancelDrag();
   render();

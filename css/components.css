@@ -350,6 +350,11 @@
 }
 .prep .slot .item { width: auto; height: 92%; aspect-ratio: 1; }
 
+/* Hotdog: roti di toaster dinaikkan ~20% dan diperbesar 2x */
+.st-hotdog .slot-toaster .item > .art {
+  transform: translateY(-20%) scale(2);
+}
+
 /* Pizza di oven: lebih kecil, duduk di lantai lubang oven, dan "penyet"
    karena dilihat dari samping. */
 .oven .slot .item {
@@ -506,20 +511,17 @@
   color: #ffd23c;
   line-height: 1.15;
 }
-.hud-dots {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-}
-.dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  border: 2px solid var(--cream);
-}
-.dot.on {
-  background: var(--green);
-  border-color: var(--green);
+.hud-money {
+  justify-self: end;
+  padding: 2px 12px;
+  font-weight: 700;
+  font-size: clamp(16px, 36cqh, 26px);
+  font-variant-numeric: tabular-nums;
+  color: #2b1a10;
+  background: #ffd23c;
+  border: 3px solid #fbe7c2;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 /* ============================ DIALOG ============================ */

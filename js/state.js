@@ -11,6 +11,8 @@ export const game = {
   lanes: [[], [], []],
   served: 0,             // total pelanggan dilayani
   made: 0,               // total makanan dibuat (item yang diserahkan)
+  money: 0,              // uang pemain (dolar), tidak pernah minus
+  moneyStart: 0,         // uang saat hari dimulai (untuk ULANG & ringkasan hari)
   stations: {},
   stationIndex: 0,
   lostCustomerId: null,

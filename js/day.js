@@ -6,10 +6,12 @@ import { tsForGameMinute, isClosed } from './game-clock.js';
 import { createCustomer, pickLane, activateFront, deadline, isAngry } from './queue.js';
 import { STATIONS } from './stations/index.js';
 import { cookPhase } from './stations/common.js';
-import { getLastCompletedDay, setLastCompletedDay } from './storage.js';
+import { getLastCompletedDay, setLastCompletedDay, getMoney, setMoney } from './storage.js';
+import { CONFIG } from './config.js';
+import { randInt } from './difficulty.js';
 import { sfx } from './audio.js';
 
-const listeners = { gameover: [], complete: [], leave: [], sparkle: [] };
+const listeners = { gameover: [], complete: [], leave: [], sparkle: [], money: [] };
 export function on(evt, fn) { listeners[evt].push(fn); }
 function emit(evt, ...a) { listeners[evt].forEach(fn => fn(...a)); }
 
@@ -25,6 +27,8 @@ export function startDay(day) {
   game.served = 0;
   game.made = 0;
   game.lostCustomerId = null;
+  game.money = getMoney();
+  game.moneyStart = game.money;
   game.stationIndex = 0;
   game.effects = [];
   resetStations();
@@ -38,6 +42,16 @@ export function startNextDay() {
 /** Perbarui seluruh state berdasarkan waktu nyata. Aman dipanggil kapan saja. */
 export function tick(now) {
   if (game.screen !== 'play' || game.phase !== 'playing') return;
+
+  // 0) Jangan biarkan kedai kosong lama: kalau tidak ada pelanggan sama sekali,
+  //    majukan jadwal sisa hari agar pelanggan berikutnya segera datang.
+  if (game.nextArrival < game.arrivals.length && game.lanes.every(l => l.length === 0)) {
+    const wait = game.arrivals[game.nextArrival] - now;
+    if (wait > CONFIG.EMPTY_MAX_WAIT_MS) {
+      const shift = wait - CONFIG.EMPTY_MAX_WAIT_MS;
+      for (let i = game.nextArrival; i < game.arrivals.length; i++) game.arrivals[i] -= shift;
+    }
+  }
 
   // 1) Kedatangan pelanggan (diproses pada timestamp aslinya, termasuk
   //    yang terlewat saat tab di background).
@@ -72,6 +86,14 @@ export function tick(now) {
     for (const t of s.timers(game.stations[s.id])) {
       const ph = cookPhase(t.slot.start, t.def, now).phase;
       if (t.slot._ph !== ph) {
+        // Pizza yang gosong di oven langsung hilang (terbakar habis), uang -$1.
+        if (ph === 'burnt' && s.burnRemoves) {
+          s.burnRemoves(game.stations[s.id], t);
+          changeMoney(-CONFIG.MONEY_PENALTY, { key: t.key });
+          sfx('burn');
+          markDirty();
+          continue;
+        }
         if (t.slot._ph && t.slot._start === t.slot.start) {
           if (ph === 'cooked') game.effects.push({ type: 'pop', key: t.key });
           if (ph === 'burnt') game.effects.push({ type: 'shake', key: t.key });
@@ -89,6 +111,7 @@ export function tick(now) {
     game.phase = 'complete';
     game.endTs = now;
     setLastCompletedDay(game.day);
+    setMoney(game.money);
     sfx('complete');
     markDirty();
     emit('complete');
@@ -125,6 +148,8 @@ export function serve(laneIdx, productId, now) {
   c.order.splice(i, 1);
   game.made++;
   emit('sparkle', laneIdx);
+  changeMoney(randInt(...CONFIG.MONEY_PER_ITEM), { lane: laneIdx });
+  sfx('coin');
   if (c.order.length === 0) {
     emit('leave', laneIdx, c);
     lane.shift();
@@ -136,4 +161,14 @@ export function serve(laneIdx, productId, now) {
   }
   markDirty();
   return true;
+}
+
+/**
+ * Ubah uang (tidak bisa kurang dari $0). where = { lane } / { key } / { el }
+ * untuk posisi animasi "+$3" / "-$1".
+ */
+export function changeMoney(delta, where = {}) {
+  const before = game.money;
+  game.money = Math.max(0, game.money + delta);
+  emit('money', game.money - before, delta, where);
 }

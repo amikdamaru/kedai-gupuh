@@ -25,7 +25,7 @@ export const CONFIG = {
     fries:   { cook: 6,  burn: 9 },
     nugget:  { cook: 7,  burn: 9 },
     chicken: { cook: 10, burn: 9 },
-    pizza:   { cook: 12, burn: null },
+    pizza:   { cook: 12, burn: 8 },  // gosong -> langsung hilang dari oven
   },
 
   // --- Kesabaran pelanggan (detik nyata) - SEMENTARA -----------------
@@ -49,12 +49,14 @@ export const CONFIG = {
 
   // Per tier (index 0 = Tier 1). Tier di atas MAX_TIER memakai nilai terakhir.
   TIERS: [
-    { customers: [20, 24], items: [0.70, 0.25, 0.05], types: [0.50, 0.40, 0.10], complexBias: 0.15 },
-    { customers: [24, 28], items: [0.55, 0.35, 0.10], types: [0.40, 0.42, 0.18], complexBias: 0.30 },
-    { customers: [28, 32], items: [0.45, 0.38, 0.17], types: [0.32, 0.43, 0.25], complexBias: 0.45 },
-    { customers: [32, 36], items: [0.35, 0.40, 0.25], types: [0.26, 0.44, 0.30], complexBias: 0.60 },
-    { customers: [36, 40], items: [0.28, 0.42, 0.30], types: [0.20, 0.45, 0.35], complexBias: 0.75 },
+    { gap: 28, items: [0.70, 0.25, 0.05], types: [0.50, 0.40, 0.10], complexBias: 0.15 },
+    { gap: 24, items: [0.55, 0.35, 0.10], types: [0.40, 0.42, 0.18], complexBias: 0.30 },
+    { gap: 20, items: [0.45, 0.38, 0.17], types: [0.32, 0.43, 0.25], complexBias: 0.45 },
+    { gap: 17, items: [0.35, 0.40, 0.25], types: [0.26, 0.44, 0.30], complexBias: 0.60 },
+    { gap: 15, items: [0.28, 0.42, 0.30], types: [0.20, 0.45, 0.35], complexBias: 0.75 },
   ],
+  // gap: jarak rata-rata antar pelanggan (menit game; 1 menit game = 0,5 detik)
+  //      di jam biasa. Di jam makan dibagi weight periode (lebih rapat).
   // items: peluang pesanan berisi 1 / 2 / 3 item
   // types: peluang tipe patient / normal / impatient
   // complexBias: 0..1, makin besar makin sering varian menu yang rumit
@@ -62,14 +64,22 @@ export const CONFIG = {
   // --- Distribusi kedatangan - SEMENTARA --------------------------------
   // Periode dalam menit game; weight = kepadatan relatif per menit.
   ARRIVAL_PERIODS: [
-    { from: 9 * 60,       to: 11 * 60,      weight: 1.5 },
-    { from: 11 * 60,      to: 13 * 60 + 30, weight: 3.0 }, // makan siang
-    { from: 13 * 60 + 30, to: 17 * 60,      weight: 1.5 },
-    { from: 17 * 60,      to: 19 * 60 + 30, weight: 3.0 }, // makan malam
-    { from: 19 * 60 + 30, to: 20 * 60 + 50, weight: 1.5 },
+    { from: 9 * 60,       to: 11 * 60,      weight: 1.0 },
+    { from: 11 * 60,      to: 13 * 60 + 30, weight: 1.6 }, // makan siang
+    { from: 13 * 60 + 30, to: 17 * 60,      weight: 1.0 },
+    { from: 17 * 60,      to: 19 * 60 + 30, weight: 1.6 }, // makan malam
+    { from: 19 * 60 + 30, to: 20 * 60 + 50, weight: 1.0 },
   ],
-  // Jarak minimum antar kedatangan (menit game) agar tidak menumpuk persis
+  // Jarak antar kedatangan (menit game): acak 60%-140% dari rata-rata, dibatasi min/maks
   MIN_ARRIVAL_GAP: 4,
+  MAX_ARRIVAL_GAP: 30,
+  // Kalau tidak ada pelanggan sama sekali, pelanggan berikutnya dipercepat
+  // agar datang paling lambat sekian ms kemudian (jadwal sisanya ikut maju).
+  EMPTY_MAX_WAIT_MS: 2500,
+
+  // --- Uang -----------------------------------------------------------
+  MONEY_PER_ITEM: [1, 5], // tiap item yang diterima pembeli: acak $1-$5
+  MONEY_PENALTY: 1,       // buang ke tempat sampah / pizza gosong di oven
 
   // --- UI -------------------------------------------------------------
   SWIPE_MIN_PX: 40,

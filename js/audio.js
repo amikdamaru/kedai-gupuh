@@ -77,6 +77,16 @@ const SFX = {
   gameover: c => [392, 330, 262].forEach((f, i) => tone(c, { freq: f, type: 'sawtooth', start: i * 0.22, dur: 0.3, vol: 0.12 })),
   // 7. Hari Selesai
   complete: c => [523, 659, 784, 1047].forEach((f, i) => tone(c, { freq: f, type: 'triangle', start: i * 0.12, dur: 0.3, vol: 0.2 })),
+  // 8. Uang masuk (tiap item diterima pembeli): "cring" dua nada tinggi
+  coin: c => {
+    tone(c, { freq: 1568, type: 'square', dur: 0.07, vol: 0.07 });
+    tone(c, { freq: 2093, type: 'square', start: 0.07, dur: 0.22, vol: 0.07 });
+    tone(c, { freq: 4186, type: 'sine', start: 0.07, dur: 0.18, vol: 0.05 });
+  },
+  // Buang ke tempat sampah
+  trash: c => { noise(c, { dur: 0.18, vol: 0.18, freq: 900 }); tone(c, { freq: 180, type: 'triangle', dur: 0.12, vol: 0.12, slide: -60 }); },
+  // Pizza gosong terbakar habis di oven
+  burn: c => { noise(c, { dur: 0.6, vol: 0.3, freq: 1500 }); tone(c, { freq: 300, type: 'sawtooth', dur: 0.35, vol: 0.06, slide: -180 }); },
   // Penolakan (pelanggan menolak produk salah) - memakai suara penempatan rendah
   reject: c => tone(c, { freq: 200, type: 'square', dur: 0.15, vol: 0.08, slide: -60 }),
 };

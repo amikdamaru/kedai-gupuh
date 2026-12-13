@@ -15,24 +15,23 @@ export function pickWeighted(weights) {
   return weights.length - 1;
 }
 
-/** Jadwal kedatangan (menit game, terurut) untuk satu hari. */
+/**
+ * Jadwal kedatangan (menit game, terurut) untuk satu hari. Pelanggan datang
+ * sepanjang hari dengan jarak acak di sekitar rata-rata tier; di jam makan
+ * siang/malam jaraknya lebih rapat.
+ */
 export function generateArrivalMinutes(day) {
   const tc = tierConfig(day);
-  const n = randInt(tc.customers[0], tc.customers[1]);
-  const periods = CONFIG.ARRIVAL_PERIODS;
-  const weights = periods.map(p => p.weight * (p.to - p.from));
+  const weightAt = m => (CONFIG.ARRIVAL_PERIODS.find(p => m >= p.from && m < p.to) || { weight: 1 }).weight;
+  const last = CONFIG.ARRIVAL_PERIODS[CONFIG.ARRIVAL_PERIODS.length - 1].to;
   const mins = [];
-  for (let i = 0; i < n; i++) {
-    const p = periods[pickWeighted(weights)];
-    mins.push(p.from + Math.random() * (p.to - p.from));
+  let m = CONFIG.OPEN_MINUTE + 2; // pelanggan pertama langsung datang
+  while (m < last && m < CONFIG.CLOSE_MINUTE) {
+    mins.push(m);
+    const gap = (tc.gap / weightAt(m)) * (0.6 + Math.random() * 0.8);
+    m += Math.min(CONFIG.MAX_ARRIVAL_GAP, Math.max(CONFIG.MIN_ARRIVAL_GAP, gap));
   }
-  mins.sort((a, b) => a - b);
-  // Pelanggan pertama datang tak lama setelah buka agar hari tidak kosong lama.
-  if (mins.length) mins[0] = Math.min(mins[0], CONFIG.OPEN_MINUTE + 5);
-  for (let i = 1; i < mins.length; i++) {
-    if (mins[i] < mins[i - 1] + CONFIG.MIN_ARRIVAL_GAP) mins[i] = mins[i - 1] + CONFIG.MIN_ARRIVAL_GAP;
-  }
-  return mins.filter(m => m < CONFIG.CLOSE_MINUTE);
+  return mins;
 }
 
 export function pickCustomerType(day) {

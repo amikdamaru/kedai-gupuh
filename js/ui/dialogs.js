@@ -21,6 +21,8 @@ export function showDayComplete(onNext) {
       <div class="stats">
         <div class="stat"><span>Pelanggan dilayani</span><b>${game.served}</b></div>
         <div class="stat"><span>Makanan dibuat</span><b>${game.made}</b></div>
+        <div class="stat"><span>Uang hari ini</span><b>${game.money - game.moneyStart >= 0 ? '+' : '-'}$${Math.abs(game.money - game.moneyStart)}</b></div>
+        <div class="stat"><span>Total uang</span><b>$${game.money}</b></div>
       </div>
       <button class="btn btn-green" id="btn-next">LANJUT</button>
     </div>`;
