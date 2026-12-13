@@ -103,7 +103,7 @@ initDragDrop(playEl);
 initStationNavigation(document.getElementById('stage'));
 renderMenu(() => {
   startAudio(); // BGM mulai setelah interaksi tombol MAIN
-  play();
+  showDayIntro(getLastCompletedDay() + 1, () => play());
 });
 requestAnimationFrame(loop);
 
