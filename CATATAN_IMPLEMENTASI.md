@@ -38,18 +38,30 @@ Semua gambar adalah file terpisah di `assets/images/`:
 
 Nama rasa: cokelat, pink, putih, bening, biru, merah, hijau, kuning, oranye, ungu.
 
-**Mengganti gambar:** timpa file dengan nama yang sama, lalu jalankan
-`node tools/update-sw.mjs`. Ukuran kanvas tiap SVG tercantum di atribut
-`width`/`height`. Gambar pengganti sebaiknya memakai rasio yang sama dan
-latar transparan.
+**Mengganti gambar secara manual:** simpan gambar baru dengan nama yang sama tapi
+berekstensi `.webp` (latar transparan, rasio sama dengan SVG-nya), lalu jalankan
+`node tools/update-sw.mjs`. Game otomatis memakai `.webp` jika file itu ada, dan
+memakai SVG jika tidak ada. Kalau file `.webp` dihapus, game kembali memakai SVG.
 
 - **Lapisan burger** (`burger/lapis-*.svg`) digambar di kanvas 100×100 dengan
   dasar lapisan di y = 90. Game menyusunnya bertumpuk, jadi gambar pengganti
   harus mengikuti posisi dasar yang sama.
-- **Memakai PNG:** ubah ekstensi path yang bersangkutan di
-  `js/art/paths.js` (peta ID internal → nama file), lalu jalankan
-  `node tools/export-assets.mjs`. Perintah ini juga memperbarui daftar
-  preload dan cache.
+
+**Membuat gambar dengan ChatGPT (7 prompt):** ikuti `tools/ai/PROMPT.md`.
+Ringkasnya:
+1. Upload lembar referensi dari `tools/ai/referensi/` beserta prompt-nya.
+2. Simpan hasil ke `tools/ai/hasil/`.
+3. Jalankan `node tools/ai-import.mjs`.
+
+Skrip import akan:
+- memotong tiap objek dan menghapus latar polos jika ada;
+- menyesuaikan ukuran dan posisi dengan gambar lama;
+- membuat 10 rasa minuman dan 5 rasa es krim dari versi hijau, serta versi
+  antrean pelanggan;
+- menyimpan semuanya sebagai `.webp`, lalu membuat pratinjau di `tools/ai/preview/`.
+
+Isi lembar diatur di `tools/ai/sheets.mjs`. Skrip-skrip ini membutuhkan Node.js
+dan Chrome atau Edge terpasang.
 
 **Membuat ulang SVG bawaan:** kode penggambarnya ada di `tools/art-src/`.
 `node tools/export-assets.mjs` hanya menulis file yang belum ada, jadi hasil
@@ -132,5 +144,5 @@ js/ui/*.js          antrean, stasiun, HUD, dialog, menu, navigasi swipe, efek
 js/art/paths.js     peta ID internal -> file gambar
 js/art/*.js         pemuat gambar (img) + penyusun lapisan burger
 js/art/asset-list.js  daftar gambar untuk preload (dibuat otomatis)
-tools/              exporter aset SVG & updater service worker
+tools/              exporter SVG, updater service worker, alur ChatGPT (tools/ai*)
 ```

@@ -12,6 +12,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d =>
   d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]);
 
+// Daftar gambar untuk preload di game (js/art/asset-list.js)
+const images = walk('assets/images').sort();
+fs.writeFileSync(path.join(ROOT, 'js/art/asset-list.js'),
+  '// DIBUAT OTOMATIS oleh tools/update-sw.mjs - jangan diedit manual.\n' +
+  `export const IMAGE_FILES = ${JSON.stringify(images, null, 2)};\n`);
+
 const files = ['index.html', 'manifest.json', ...['css', 'js', 'assets/images'].flatMap(walk).sort()];
 const hash = crypto.createHash('sha1');
 for (const f of files) hash.update(f).update(fs.readFileSync(path.join(ROOT, f)));

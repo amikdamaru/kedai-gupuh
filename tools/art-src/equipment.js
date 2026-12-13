@@ -48,7 +48,7 @@ export function stationIcon(id) {
 
 export function logoArt() {
   // Logo: topi koki + burger kecil. Teks judul dibuat dengan HTML/CSS.
-  return svg('0 0 120 100',
+  return svg('0 0 120 112',
     `<path d="M30 52 Q14 50 16 34 Q18 20 34 22 Q38 6 58 8 Q76 6 82 22 Q100 20 102 36 Q102 50 88 52 Z" fill="#fffaf0"/>` +
     `<rect x="32" y="50" width="56" height="18" rx="4" fill="#fffaf0"/>` +
     `<path d="M44 52 V66 M60 52 V66 M76 52 V66" stroke-width="2"/>` +

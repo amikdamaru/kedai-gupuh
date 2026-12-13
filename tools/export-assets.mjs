@@ -3,7 +3,7 @@
 //   node tools/export-assets.mjs           -> hanya menulis file yang BELUM ada
 //   node tools/export-assets.mjs --force   -> menimpa semua file (hasil edit hilang!)
 //
-// Setelah itu daftar aset untuk preload & service worker diperbarui otomatis.
+// Setelah itu daftar gambar & cache service worker diperbarui otomatis.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,17 +89,7 @@ for (const [rel, s] of items) {
   written++;
 }
 
-// Daftar seluruh file di assets/images (termasuk yang kamu tambahkan sendiri)
-function walk(dir) {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(d =>
-    d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]);
-}
-const imgs = walk(IMG).map(f => path.relative(ROOT, f).split(path.sep).join('/')).sort();
-fs.writeFileSync(path.join(ROOT, 'js/art/asset-list.js'),
-  '// DIBUAT OTOMATIS oleh tools/export-assets.mjs - jangan diedit manual.\n' +
-  `export const IMAGE_FILES = ${JSON.stringify(imgs, null, 2)};\n`);
-
-console.log(`aset: ${items.length} total, ${written} ditulis, ${skipped} dilewati (sudah ada). File gambar terdaftar: ${imgs.length}`);
+console.log(`aset: ${items.length} total, ${written} ditulis, ${skipped} dilewati (sudah ada).`);
 
 // Perbarui daftar cache service worker
 await import('./update-sw.mjs');

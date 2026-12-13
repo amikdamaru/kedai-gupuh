@@ -1,11 +1,19 @@
 // Aset makanan: memuat file gambar dari assets/images/ (lihat paths.js).
 import { ASSET } from './paths.js';
 import { BURGER_RECIPES, HOTDOG_RECIPES, PIZZA_RECIPES } from '../menu.js';
+import { IMAGE_FILES } from './asset-list.js';
 
 export const IMG_ROOT = 'assets/images/';
+const AVAILABLE = new Set(IMAGE_FILES);
+
+/** Pakai versi .webp (hasil tools/ai-import.mjs) jika ada, selain itu SVG bawaan. */
+export function resolve(rel) {
+  const webp = rel.replace(/\.svg$/, '.webp');
+  return IMG_ROOT + (AVAILABLE.has(IMG_ROOT + webp) ? webp : rel);
+}
 
 export function img(rel, cls = '') {
-  return `<img class="art ${cls}" src="${IMG_ROOT}${rel}" alt="" draggable="false">`;
+  return `<img class="art ${cls}" src="${resolve(rel)}" alt="" draggable="false">`;
 }
 
 // ------------------------------------------------------------------ BURGER
@@ -19,7 +27,7 @@ export function burgerStack(layers) {
   let y = Math.min(94, 50 + total / 2 + 2);
   let out = '';
   for (const l of layers) {
-    out += `<image href="${IMG_ROOT}${ASSET.burgerLayer(l)}" x="0" y="${y - LAYER_BASE}" width="100" height="100"/>`;
+    out += `<image href="${resolve(ASSET.burgerLayer(l))}" x="0" y="${y - LAYER_BASE}" width="100" height="100"/>`;
     y -= LAYER_H[l] || 0;
   }
   return `<svg class="art" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${out}</svg>`;

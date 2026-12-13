@@ -1,4 +1,4 @@
-// DIBUAT OTOMATIS oleh tools/export-assets.mjs - jangan diedit manual.
+// DIBUAT OTOMATIS oleh tools/update-sw.mjs - jangan diedit manual.
 export const IMAGE_FILES = [
   "assets/images/branding/icon-192.png",
   "assets/images/branding/icon-512.png",

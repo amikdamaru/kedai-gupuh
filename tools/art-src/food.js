@@ -208,7 +208,7 @@ export function glass(size, flavor) {
   }
   s += `<path d="M${30 - wTop} ${top} H${30 + wTop} L${30 + 16} 94 H${30 - 16} Z" fill="rgba(235,248,255,.35)"/>`;
   s += `<path d="M${30 - wTop + 6} ${top + 8} L${30 - 12} 86" stroke="#fff" stroke-width="2.5" opacity=".8"/>`;
-  return svg('0 0 60 100', s);
+  return svg('0 -14 60 114', s); // ruang ekstra di atas untuk sedotan gelas tall
 }
 
 // ---------------------------------------------------------------- DESSERT
