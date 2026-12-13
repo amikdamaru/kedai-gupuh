@@ -1,0 +1,25 @@
+// Perbarui daftar PRECACHE dan CACHE_VERSION di service-worker.js.
+// Versi dihitung dari isi semua file, jadi setiap perubahan file otomatis
+// membuat versi baru dan HP pemain mengambil versi terbaru.
+//
+//   node tools/update-sw.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d =>
+  d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]);
+
+const files = ['index.html', 'manifest.json', ...['css', 'js', 'assets/images'].flatMap(walk).sort()];
+const hash = crypto.createHash('sha1');
+for (const f of files) hash.update(f).update(fs.readFileSync(path.join(ROOT, f)));
+const version = `kedai-gupuh-${hash.digest('hex').slice(0, 10)}`;
+
+const swPath = path.join(ROOT, 'service-worker.js');
+let sw = fs.readFileSync(swPath, 'utf8');
+sw = sw.replace(/const CACHE_VERSION = '[^']*';/, `const CACHE_VERSION = '${version}';`);
+sw = sw.replace(/const PRECACHE = \[[\s\S]*?\n\];/, `const PRECACHE = [\n  './',\n${files.map(f => `  '${f}',`).join('\n')}\n];`);
+fs.writeFileSync(swPath, sw);
+console.log(`service-worker.js: ${version}, ${files.length + 1} file di-cache`);

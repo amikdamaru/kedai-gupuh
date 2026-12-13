@@ -10,6 +10,11 @@ import { renderHud, updateClock } from './ui/hud.js';
 import { initStationNavigation, applyStationPosition } from './ui/station-navigation.js';
 import { showGameOver, showDayComplete, hideDialog } from './ui/dialogs.js';
 import { sparkleAt, leaveAnim, clearFx } from './ui/fx.js';
+import { IMAGE_FILES } from './art/asset-list.js';
+
+// Muat semua gambar di awal agar tidak berkedip saat tampilan dirender ulang.
+const preloaded = IMAGE_FILES.map(src => { const i = new Image(); i.src = src; return i; });
+window.__kedaiImages = preloaded;
 
 const menuEl = document.getElementById('menu');
 const playEl = document.getElementById('play');

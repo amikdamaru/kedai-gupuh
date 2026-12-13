@@ -1,7 +1,7 @@
 // Stasiun Hotdog: grill sosis 2, toaster roti 2, tray perakitan 2.
 import { CONFIG } from '../config.js';
 import { HOTDOG_RECIPES } from '../menu.js';
-import { hotBun, sausage, hotdogAssembled, bottle } from '../art/food.js';
+import { hotBun, sausage, hotdogAssembled, mustardStock } from '../art/food.js';
 import { stationIcon } from '../art/equipment.js';
 import { cookPhase, artState, stockBin, slot, trash, stationSign } from './common.js';
 
@@ -87,7 +87,7 @@ export default {
       <div class="stock-row">
         ${stockBin(ID, 'hotbun', hotBun('raw'))}
         ${stockBin(ID, 'sausage', sausage('raw'))}
-        ${stockBin(ID, 'mustard', bottle('#f2c21a', '#f5f0e6'))}
+        ${stockBin(ID, 'mustard', mustardStock())}
         ${trash(ID)}
       </div>`;
   },

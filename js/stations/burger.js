@@ -1,7 +1,7 @@
 // Stasiun Burger: grill 2 patty, tray perakitan 2 burger.
 import { CONFIG } from '../config.js';
 import { BURGER_RECIPES } from '../menu.js';
-import { burgerStack, patty, bunWhole, vegStock, cheeseStock, bottle } from '../art/food.js';
+import { burgerStack, patty, bunWhole, vegStock, cheeseStock, sauceStock } from '../art/food.js';
 import { stationIcon } from '../art/equipment.js';
 import { cookPhase, artState, stockBin, slot, trash, stationSign } from './common.js';
 
@@ -94,7 +94,7 @@ export default {
         ${stockBin(ID, 'patty', patty('raw'))}
         ${stockBin(ID, 'cheese', cheeseStock())}
         ${stockBin(ID, 'veg', vegStock())}
-        ${stockBin(ID, 'sauce', bottle('#d8352a', '#f5f0e6'))}
+        ${stockBin(ID, 'sauce', sauceStock())}
         ${trash(ID)}
       </div>`;
   },

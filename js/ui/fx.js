@@ -20,7 +20,6 @@ export function sparkleAt(laneIdx) {
   const r = relRect(el);
   const cx = r.x + r.w / 2;
   const cy = r.y + r.h * 0.55;
-  const colors = ['#ffd23c', '#fff6c2', '#ffb03c'];
   for (let i = 0; i < 7; i++) {
     const s = document.createElement('div');
     s.className = 'sparkle';
@@ -30,7 +29,7 @@ export function sparkleAt(laneIdx) {
     s.style.top = `${cy}px`;
     s.style.setProperty('--dx', `${Math.cos(a) * d}px`);
     s.style.setProperty('--dy', `${Math.sin(a) * d}px`);
-    s.innerHTML = sparkle(colors[i % 3]);
+    s.innerHTML = sparkle(i % 3);
     fxLayer().appendChild(s);
     setTimeout(() => s.remove(), 600);
   }

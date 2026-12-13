@@ -15,17 +15,55 @@ ditentukan di README.
   HTTPS (misalnya GitHub Pages atau Netlify), buka di Chrome, lalu pilih
   menu ⋮ → *Tambahkan ke layar utama / Install aplikasi*.
 - **BGM:** letakkan musik bebas hak cipta di `assets/audio/bgm.mp3`.
-- **Setelah mengubah file apa pun:** naikkan `CACHE_VERSION` di
-  `service-worker.js`. Kalau versinya tidak dinaikkan, pemain tetap
-  mendapat versi lama dari cache. File baru juga harus ditambahkan ke
-  daftar `PRECACHE`.
+- **Setelah mengubah file apa pun**, jalankan `node tools/update-sw.mjs`
+  sebelum `git push`. Alat ini memperbarui daftar cache dan versi service
+  worker secara otomatis dari isi file. Kalau langkah ini terlewat, HP pemain
+  tetap memakai versi lama yang tersimpan.
+
+## Aset gambar
+
+Semua gambar adalah file terpisah di `assets/images/`:
+
+| Folder | Isi |
+|---|---|
+| `customers/` | 6 model × ekspresi `normal`/`marah`, plus versi `-antre` (kepala & bahu) |
+| `burger/` | `lapis-*.svg` (lapisan perakitan), `patty-mentah/matang/gosong`, `stok-*` |
+| `hotdog/` | roti & sosis per state memasak, `hotdog-roti[-sosis][-mustard]`, `stok-mustard` |
+| `fried-food/` | `kentang/nugget/ayam-beku/matang/gosong`, `holder-*`, `box-*` |
+| `pizza/` | `pizza-{polos,pepperoni,nanas,special}-{mentah,matang}`, `stok-*` |
+| `drinks/` | `gelas-{normal,tall}-{rasa/kosong}`, `dispenser-{rasa}` |
+| `dessert/` | `{cup,cone}-{rasa/kosong}`, `dispenser-{rasa}` |
+| `ui/` | tempat sampah, sparkle |
+| `branding/` | logo menu, ikon PWA |
+
+Nama rasa: cokelat, pink, putih, bening, biru, merah, hijau, kuning, oranye, ungu.
+
+**Mengganti gambar:** timpa file dengan nama yang sama, lalu jalankan
+`node tools/update-sw.mjs`. Ukuran kanvas tiap SVG tercantum di atribut
+`width`/`height`. Gambar pengganti sebaiknya memakai rasio yang sama dan
+latar transparan.
+
+- **Lapisan burger** (`burger/lapis-*.svg`) digambar di kanvas 100×100 dengan
+  dasar lapisan di y = 90. Game menyusunnya bertumpuk, jadi gambar pengganti
+  harus mengikuti posisi dasar yang sama.
+- **Memakai PNG:** ubah ekstensi path yang bersangkutan di
+  `js/art/paths.js` (peta ID internal → nama file), lalu jalankan
+  `node tools/export-assets.mjs`. Perintah ini juga memperbarui daftar
+  preload dan cache.
+
+**Membuat ulang SVG bawaan:** kode penggambarnya ada di `tools/art-src/`.
+`node tools/export-assets.mjs` hanya menulis file yang belum ada, jadi hasil
+editmu aman. Tambahkan `--force` untuk menimpa semua file dengan versi bawaan.
+
+Yang tetap dibuat dengan CSS (`css/components.css`): background enam stasiun,
+peralatan berbentuk wadah (grill, toaster, tray, fryer, oven, area persiapan,
+panel dispenser), tombol, balon pesanan, bar kesabaran, HUD, dan dialog.
 
 ## Keputusan yang disepakati
 
-1. **Aset visual** digambar sebagai SVG di dalam kode (`js/art/`). Tiap objek
-   adalah aset terpisah (bukan kolase). Peralatan berbentuk wadah/slot (grill,
-   tray, fryer, oven, dll.) dan background stasiun dibangun dengan CSS
-   (`css/components.css`). Ikon PWA: `assets/images/branding/`.
+1. **Aset visual** berupa file SVG terpisah di `assets/images/` (lihat bagian
+   *Aset gambar*). Background stasiun dan peralatan berbentuk wadah dibangun
+   dengan CSS.
 2. **Angka balancing** diisi nilai SEMENTARA di satu file: `js/config.js`
    (durasi memasak/gosong, kesabaran, jumlah pelanggan, distribusi
    kedatangan, cap tier = 5, dll.).
@@ -91,5 +129,8 @@ js/drag-drop.js     drag-and-drop (pointer events: sentuh & mouse)
 js/audio.js         BGM + SFX Web Audio
 js/stations/*.js    logika & tampilan tiap stasiun
 js/ui/*.js          antrean, stasiun, HUD, dialog, menu, navigasi swipe, efek
-js/art/*.js         aset SVG
+js/art/paths.js     peta ID internal -> file gambar
+js/art/*.js         pemuat gambar (img) + penyusun lapisan burger
+js/art/asset-list.js  daftar gambar untuk preload (dibuat otomatis)
+tools/              exporter aset SVG & updater service worker
 ```
