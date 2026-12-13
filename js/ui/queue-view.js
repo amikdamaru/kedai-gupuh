@@ -7,21 +7,20 @@ import { CONFIG } from '../config.js';
 
 const queueEl = () => document.getElementById('queue');
 
-/** Ukuran kotak terbesar agar n kepala muat di area w x h tanpa scroll. */
-function fitSize(n, w, h) {
-  if (n <= 0) return 0;
-  for (let s = Math.floor(h); s >= 4; s--) {
-    if (Math.floor(w / s) * Math.floor(h / s) >= n) return s;
-  }
-  return 4;
-}
+// Pelanggan yang menunggu digambar di BELAKANG pelanggan terdepan, bergeser
+// ke kiri seperti orang yang bertumpuk. Maksimal MAX_BEHIND terlihat; sisanya
+// ditampilkan sebagai angka "+N".
+const MAX_BEHIND = 3;
 
 export function renderQueue() {
   const el = queueEl();
   el.innerHTML = game.lanes.map((lane, i) => {
     const front = lane[0] && lane[0].active ? lane[0] : null;
     const waiting = lane.slice(front ? 1 : 0);
-    const heads = waiting.map(c => `<div class="head">${customerArt(c.model, false, 'queue')}</div>`).join('');
+    const shown = waiting.slice(0, MAX_BEHIND);
+    const behind = shown.map((c, k) =>
+      `<div class="wait-cust" style="--k:${k + (front ? 1 : 0)};z-index:${MAX_BEHIND - k}">${customerArt(c.model, false, 'active')}</div>`).join('');
+    const more = waiting.length > shown.length ? `<div class="wait-more">+${waiting.length - shown.length}</div>` : '';
     let act = '';
     if (front) {
       const icons = front.order.map(id => `<div class="order-icon">${productArt(id)}</div>`).join('');
@@ -32,15 +31,15 @@ export function renderQueue() {
         </div>`;
     }
     return `<div class="lane" data-drop="lane:lane:${i}">
-        <div class="waiting">${heads}</div>
-        <div class="front">${act}</div>
+        <div class="front"><div class="behind">${behind}</div>${act}${more}</div>
       </div>`;
   }).join('');
-  // Kepala antrean mengecil otomatis agar semua muat tanpa scroll.
-  el.querySelectorAll('.waiting').forEach(w => {
-    const s = Math.min(fitSize(w.children.length, w.clientWidth, w.clientHeight), 40);
-    for (const h of w.children) { h.style.width = `${s}px`; h.style.height = `${s}px`; }
-  });
+  // Lapisan antrean menempati area yang sama dengan badan pelanggan terdepan.
+  const ref = el.querySelector('.cust-body');
+  if (ref) {
+    const top = ref.offsetTop, h = ref.offsetHeight;
+    el.querySelectorAll('.behind').forEach(b => { b.style.top = `${top}px`; b.style.height = `${h}px`; });
+  }
 }
 
 /** Pembaruan tiap frame: lebar & warna bar kesabaran. */
