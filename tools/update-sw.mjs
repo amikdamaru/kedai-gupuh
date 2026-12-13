@@ -21,6 +21,9 @@ fs.writeFileSync(path.join(ROOT, 'js/art/asset-list.js'),
 const files = ['index.html', 'manifest.json', ...['css', 'js', 'assets/images', 'assets/fonts', 'assets/audio'].flatMap(walk).sort()];
 const hash = crypto.createHash('sha1');
 for (const f of files) hash.update(f).update(fs.readFileSync(path.join(ROOT, f)));
+// kode service worker sendiri juga ikut (tanpa baris versi & daftar file)
+hash.update(fs.readFileSync(path.join(ROOT, 'service-worker.js'), 'utf8')
+  .replace(/const CACHE_VERSION = '[^']*';/, '').replace(/const PRECACHE = \[[\s\S]*?\n\];/, ''));
 const version = `kedai-gupuh-${hash.digest('hex').slice(0, 10)}`;
 
 const swPath = path.join(ROOT, 'service-worker.js');

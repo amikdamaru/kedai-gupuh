@@ -1,6 +1,6 @@
 // Service worker: cache-first agar game bisa dimainkan offline.
 // CACHE_VERSION & PRECACHE diperbarui otomatis: jalankan  node tools/update-sw.mjs  setiap kali file game diubah.
-const CACHE_VERSION = 'kedai-gupuh-f0fc888064';
+const CACHE_VERSION = 'kedai-gupuh-d6cf13344a';
 
 const PRECACHE = [
   './',
@@ -326,7 +326,10 @@ const PRECACHE = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  // cache: 'reload' -> selalu ambil dari server, jangan dari cache HTTP browser
+  // (GitHub Pages mengizinkan browser memakai salinan lama hingga 10 menit).
+  const reqs = PRECACHE.map(u => new Request(u, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE_VERSION).then(c => c.addAll(reqs)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
