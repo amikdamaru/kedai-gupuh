@@ -1,3 +1,11 @@
+/* Font Fredoka (SIL Open Font License, lihat assets/fonts/Fredoka-OFL.txt) */
+@font-face {
+  font-family: "Fredoka";
+  src: url("../assets/fonts/Fredoka.ttf") format("truetype");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
 :root {
   --cream: #fff6e2;
   --beige: #f6e7c8;
@@ -9,7 +17,7 @@
   --green: #3cb043;
   --red: #e0352b;
   --outline: #4a2a16;
-  --font: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font: "Fredoka", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
 }
 
 *,

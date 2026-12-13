@@ -17,8 +17,7 @@ export function renderMenu(onPlay) {
     logo.innerHTML = logoArt();
   }
   const last = getLastCompletedDay();
-  document.getElementById('menu-progress').textContent =
-    last > 0 ? `Hari terakhir diselesaikan: Hari ke - ${last}` : '';
+  document.getElementById('menu-progress').textContent = `Hari Ke : ${last + 1}`;
   const btn = document.getElementById('btn-main');
   btn.onclick = onPlay;
 }

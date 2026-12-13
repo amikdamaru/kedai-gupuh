@@ -6,7 +6,7 @@ import path from 'node:path';
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
-  '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg',
+  '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg', '.ttf': 'font/ttf',
 };
 
 /** Jalankan server di port acak. Mengembalikan { url, close }. */

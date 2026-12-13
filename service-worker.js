@@ -1,11 +1,13 @@
 // Service worker: cache-first agar game bisa dimainkan offline.
 // CACHE_VERSION & PRECACHE diperbarui otomatis: jalankan  node tools/update-sw.mjs  setiap kali file game diubah.
-const CACHE_VERSION = 'kedai-gupuh-16ba024183';
+const CACHE_VERSION = 'kedai-gupuh-0b1a7c5218';
 
 const PRECACHE = [
   './',
   'index.html',
   'manifest.json',
+  'assets/fonts/Fredoka-OFL.txt',
+  'assets/fonts/Fredoka.ttf',
   'assets/images/branding/icon-192.png',
   'assets/images/branding/icon-512.png',
   'assets/images/branding/icon.svg',
