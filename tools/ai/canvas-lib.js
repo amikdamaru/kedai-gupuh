@@ -303,6 +303,25 @@ window.KG = (() => {
     return { url: c.toDataURL('image/webp', 0.85), ratio: [iw, ih] };
   }
 
+  /** Satu gambar utuh (mis. logo judul): hapus latar polos, potong ke isi, skala ke lebar maks. */
+  async function cutout({ src, maxW }) {
+    const img = await load(src);
+    const w = img.naturalWidth, h = img.naturalHeight;
+    const base = canvas(w, h);
+    const bctx = base.getContext('2d');
+    bctx.drawImage(img, 0, 0);
+    const data = bctx.getImageData(0, 0, w, h);
+    removeBackground(data, w, h);
+    bctx.putImageData(data, 0, 0);
+    const [x, y, bw, bh] = alphaBox(base) || [0, 0, w, h];
+    const k = Math.min(1, maxW / bw);
+    const out = canvas(bw * k, bh * k);
+    const ctx = out.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(base, x, y, bw, bh, 0, 0, out.width, out.height);
+    return out.toDataURL('image/webp', 0.9);
+  }
+
   /** Lembar pratinjau hasil import di atas latar kotak-kotak. */
   async function preview(urls) {
     const T = 150, cols = Math.min(8, urls.length), rows = Math.ceil(urls.length / cols);
@@ -321,5 +340,5 @@ window.KG = (() => {
     return c.toDataURL('image/png');
   }
 
-  return { svgBox, makeReference, processSheet, coverCrop, preview };
+  return { svgBox, makeReference, processSheet, coverCrop, cutout, preview };
 })();

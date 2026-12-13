@@ -1,6 +1,6 @@
 // Service worker: cache-first agar game bisa dimainkan offline.
 // CACHE_VERSION & PRECACHE diperbarui otomatis: jalankan  node tools/update-sw.mjs  setiap kali file game diubah.
-const CACHE_VERSION = 'kedai-gupuh-16eba713c8';
+const CACHE_VERSION = 'kedai-gupuh-ac34876fbc';
 
 const PRECACHE = [
   './',
@@ -9,6 +9,7 @@ const PRECACHE = [
   'assets/images/branding/icon-192.png',
   'assets/images/branding/icon-512.png',
   'assets/images/branding/icon.svg',
+  'assets/images/branding/logo-judul.webp',
   'assets/images/branding/logo.svg',
   'assets/images/branding/logo.webp',
   'assets/images/burger/lapis-keju.svg',
@@ -233,6 +234,24 @@ const PRECACHE = [
   'assets/images/hotdog/sosis-mentah.webp',
   'assets/images/hotdog/stok-mustard.svg',
   'assets/images/hotdog/stok-mustard.webp',
+  'assets/images/latar/antrean.webp',
+  'assets/images/latar/menu.webp',
+  'assets/images/latar/stasiun-burger.webp',
+  'assets/images/latar/stasiun-dessert.webp',
+  'assets/images/latar/stasiun-gorengan.webp',
+  'assets/images/latar/stasiun-hotdog.webp',
+  'assets/images/latar/stasiun-minuman.webp',
+  'assets/images/latar/stasiun-pizza.webp',
+  'assets/images/peralatan/grill-burger.webp',
+  'assets/images/peralatan/grill-sosis.webp',
+  'assets/images/peralatan/nampan-2.webp',
+  'assets/images/peralatan/nampan-3.webp',
+  'assets/images/peralatan/oven.webp',
+  'assets/images/peralatan/panel-dessert.webp',
+  'assets/images/peralatan/panel-minuman.webp',
+  'assets/images/peralatan/papan-pizza.webp',
+  'assets/images/peralatan/pemanggang-roti.webp',
+  'assets/images/peralatan/penggorengan.webp',
   'assets/images/pizza/pizza-nanas-matang.svg',
   'assets/images/pizza/pizza-nanas-matang.webp',
   'assets/images/pizza/pizza-nanas-mentah.svg',

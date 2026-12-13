@@ -22,7 +22,8 @@ const pick = list => list.filter(s => (!only.length || only.some(o => s.id.start
 const todo = pick(SHEETS);
 const todoBg = pick(BACKGROUND_SHEETS);
 const todoEq = pick(EQUIP_SHEETS);
-if (!todo.length && !todoBg.length && !todoEq.length) {
+const logoFile = (!only.length || only.includes('logo')) ? findResult('logo') : null;
+if (!todo.length && !todoBg.length && !todoEq.length && !logoFile) {
   console.log('Belum ada hasil di tools/ai/hasil/. Lihat tools/ai/PROMPT.md.');
   process.exit(0);
 }
@@ -96,6 +97,14 @@ try {
       problems++;
       console.log(`  ! objek tidak ditemukan (tetap memakai tampilan lama): ${missing.join(', ')}`);
     }
+  }
+
+  // ---- Logo judul menu (hasil/logo.png): menggantikan tulisan judul di menu utama
+  if (logoFile) {
+    const src = `data:${MIME[path.extname(logoFile).toLowerCase()]};base64,${fs.readFileSync(logoFile).toString('base64')}`;
+    const url = await chrome.evaluate(`KG.cutout(${JSON.stringify({ src, maxW: 960 })})`);
+    writeDataUrl(path.join(IMG, 'branding/logo-judul.webp'), url);
+    console.log('logo: -> assets/images/branding/logo-judul.webp');
   }
 } finally {
   await chrome.close();
